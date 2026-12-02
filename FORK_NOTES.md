@@ -34,6 +34,15 @@ Changes to the "add transaction" page on mobile (`src/views/mobile/transactions/
 - Verified in headless Chromium (desktop viewport): focus, Enter chain, flat list, search, remembered accounts per type, draft prompt, More Options, view mode.
 - The batch add dialog and other screens that use `TwoColumnSelect` for accounts are not changed.
 
+## Editing a transaction on mobile
+
+Upstream only offered Edit (and Delete) as a hidden swipe-left action on a list row; the detail page you reach by tapping a row had none. The detail page (`src/views/mobile/transactions/EditPage.vue`, view mode) now has:
+
+- a **pencil button** in the navbar next to More, which opens the existing edit page (it replaces the detail page in the history, so saving or Back returns to the list rather than a stale detail view);
+- **Edit** and **Delete** at the top of the **More** menu. Delete asks for confirmation in the same action-sheet style as the list's swipe delete, then returns to the list.
+
+Shown only when the server marks the transaction editable (the same rule as the swipe actions and the desktop dialog, i.e. it respects the "editable transaction range" setting and hidden accounts). Editable Modify Balance transactions get them too (their menu has no Duplicate). The swipe actions are unchanged and the desktop dialog was not touched (it already has a pencil and a Delete button). The page model does not copy the server's `editable` flag, so the page keeps it in `originalTransactionEditable`, as the desktop dialog does.
+
 ## Transaction name
 
 Every transaction has an optional short **name** (payee or title, up to 128 characters), separate from the free-text description (`comment`, up to 255).

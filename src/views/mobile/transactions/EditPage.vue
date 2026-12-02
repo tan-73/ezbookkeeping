@@ -3,7 +3,8 @@
         <f7-navbar>
             <f7-nav-left :class="{ 'disabled': loading }" :back-link="tt('Back')"></f7-nav-left>
             <f7-nav-title :title="tt(title)"></f7-nav-title>
-            <f7-nav-right :class="{ 'navbar-compact-icons': true, 'disabled': loading }" v-if="mode !== TransactionEditPageMode.View || transaction.type !== TransactionType.ModifyBalance">
+            <f7-nav-right :class="{ 'navbar-compact-icons': true, 'disabled': loading }" v-if="mode !== TransactionEditPageMode.View || transaction.type !== TransactionType.ModifyBalance || canEditOrDeleteTransaction">
+                <f7-link icon-f7="pencil" :aria-label="tt('Edit')" @click="edit" v-if="canEditOrDeleteTransaction"></f7-link>
                 <f7-link icon-f7="ellipsis" :aria-label="tt('More')" @click="showMoreActionSheet = true"></f7-link>
                 <f7-link icon-f7="checkmark_alt" :class="{ 'disabled': inputIsEmpty || submitting || recognizing }" :aria-label="tt('Save')" @click="save(AfterSaveAction.GoBack)" v-if="mode !== TransactionEditPageMode.View"></f7-link>
             </f7-nav-right>
@@ -468,6 +469,10 @@
         </f7-actions>
 
         <f7-actions close-by-outside-click close-on-escape :opened="showMoreActionSheet" @actions:closed="showMoreActionSheet = false">
+            <f7-actions-group v-if="canEditOrDeleteTransaction">
+                <f7-actions-button @click="edit">{{ tt('Edit') }}</f7-actions-button>
+                <f7-actions-button color="red" @click="showDeleteActionSheet = true">{{ tt('Delete') }}</f7-actions-button>
+            </f7-actions-group>
             <f7-actions-group v-if="mode !== TransactionEditPageMode.View && pageTypeAndMode?.type === TransactionEditPageType.Transaction && isTransactionFromAITextRecognitionEnabled()">
                 <f7-actions-button @click="recognizeFromClipboard">{{ tt('AI Clipboard Text Recognition') }}</f7-actions-button>
             </f7-actions-group>
@@ -490,6 +495,16 @@
                 <f7-actions-button @click="duplicate(true, false)">{{ tt('Duplicate (With Time)') }}</f7-actions-button>
                 <f7-actions-button @click="duplicate(false, true)" v-if="transaction.geoLocation">{{ tt('Duplicate (With Geographic Location)') }}</f7-actions-button>
                 <f7-actions-button @click="duplicate(true, true)" v-if="transaction.geoLocation">{{ tt('Duplicate (With Time and Geographic Location)') }}</f7-actions-button>
+            </f7-actions-group>
+            <f7-actions-group>
+                <f7-actions-button bold close>{{ tt('Cancel') }}</f7-actions-button>
+            </f7-actions-group>
+        </f7-actions>
+
+        <f7-actions close-by-outside-click close-on-escape :opened="showDeleteActionSheet" @actions:closed="showDeleteActionSheet = false">
+            <f7-actions-group>
+                <f7-actions-label>{{ tt('Are you sure you want to delete this transaction?') }}</f7-actions-label>
+                <f7-actions-button color="red" @click="remove">{{ tt('Delete') }}</f7-actions-button>
             </f7-actions-group>
             <f7-actions-group>
                 <f7-actions-button bold close>{{ tt('Cancel') }}</f7-actions-button>
@@ -693,6 +708,9 @@ const showQuickSavePopover = ref<boolean>(false);
 const showTimezonePopup = ref<boolean>(false);
 const showGeoLocationActionSheet = ref<boolean>(false);
 const showMoreActionSheet = ref<boolean>(false);
+const showDeleteActionSheet = ref<boolean>(false);
+// the page model does not carry the server's `editable` flag over, so keep the loaded transaction's value here
+const originalTransactionEditable = ref<boolean>(false);
 const showSourceAmountSheet = ref<boolean>(false);
 const showDestinationAmountSheet = ref<boolean>(false);
 const showCategorySheet = ref<boolean>(false);
@@ -1180,6 +1198,8 @@ function init(): void {
         );
 
         if (pageTypeAndMode.type === TransactionEditPageType.Transaction && query['id'] && responses[4] instanceof Transaction) {
+            originalTransactionEditable.value = responses[4].editable;
+
             if (fromTransaction && query['withTime'] && query['withTime'] === 'true') {
                 transaction.value.time = fromTransaction.time;
                 transaction.value.timeZone = fromTransaction.timeZone;
@@ -1595,6 +1615,52 @@ function viewOrRemovePicture(pictureInfo: TransactionPictureInfoBasicResponse): 
             removingPictureId.value = '';
             submitting.value = false;
         });
+    });
+}
+
+// same rule as the swipe actions on the transaction list and the desktop dialog: only editable transactions
+const canEditOrDeleteTransaction = computed<boolean>(() => pageTypeAndMode?.type === TransactionEditPageType.Transaction
+    && mode.value === TransactionEditPageMode.View
+    && !loading.value
+    && originalTransactionEditable.value);
+
+function edit(): void {
+    if (!canEditOrDeleteTransaction.value) {
+        return;
+    }
+
+    showMoreActionSheet.value = false;
+
+    // replace the detail page, so saving (or Back) returns to the list instead of a stale detail page
+    props.f7router.navigate(`/transaction/edit?id=${transaction.value.id}&type=${transaction.value.type}`, {
+        reloadCurrent: true
+    });
+}
+
+function remove(): void {
+    if (!canEditOrDeleteTransaction.value) {
+        return;
+    }
+
+    showDeleteActionSheet.value = false;
+    showMoreActionSheet.value = false;
+    submitting.value = true;
+    showLoading(() => submitting.value);
+
+    transactionsStore.deleteTransaction({
+        transaction: transaction.value as Transaction,
+        defaultCurrency: defaultCurrency.value
+    }).then(() => {
+        submitting.value = false;
+        hideLoading();
+        props.f7router.back();
+    }).catch(error => {
+        submitting.value = false;
+        hideLoading();
+
+        if (!error.processed) {
+            showToast(error.message || error);
+        }
     });
 }
 
