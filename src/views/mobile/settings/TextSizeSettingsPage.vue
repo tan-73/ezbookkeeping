@@ -58,6 +58,7 @@
                                                 </div>
                                             </div>
                                             <div class="item-text">
+                                                <div class="transaction-name">{{ tt('Transaction Name') }}</div>
                                                 <div class="transaction-description">
                                                     <span>{{ tt('Description') }}</span>
                                                 </div>

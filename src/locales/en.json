@@ -2456,6 +2456,7 @@
     "Transaction picture is disabled": "Transaction picture is disabled",
     "Failed to load image, please check whether the config \"domain\" and \"root_url\" are set correctly.": "Failed to load image, please check whether the config \"domain\" and \"root_url\" are set correctly.",
     "Search transaction description": "Search transaction description",
+    "Search name or description": "Search name or description",
     "Unable to retrieve transaction list": "Unable to retrieve transaction list",
     "Unable to retrieve all transactions": "Unable to retrieve all transactions",
     "Unable to retrieve reconciliation statements": "Unable to retrieve reconciliation statements",
