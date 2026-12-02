@@ -41,7 +41,13 @@ Every transaction has an optional short **name** (payee or title, up to 128 char
 ### Behaviour
 
 - Empty by default. Existing transactions get an empty name when the database is upgraded.
-- Shown in lists first and emphasised, then ` · ` and the description. Editable on desktop (edit dialog, batch add) and mobile (edit page), as the second field after the amount.
+- Editable on desktop (edit dialog, batch add) and mobile (edit page), as the second field after the amount.
+- **Shown as its own field in lists**, not merged into the description:
+  - Desktop transaction list (and its calendar view): a separate **Name** column between Category and Amount (truncated, full text in a tooltip). The Description column keeps its own cell and takes the remaining width.
+  - Mobile transaction list, the Recent Transactions widget and the reconciliation statement: the name is its own bold line under the category/amount row, the description is a separate muted line below it. Each line only exists when it has a value.
+  - Desktop Recent Transactions widget: the name is a bold line above the date/account/description caption.
+  - The explorer table and the desktop reconciliation dialog already had a separate name column.
+  - The list search placeholder reads "Search name or description" (the keyword matched both already). English string only.
 - The list search keyword matches **name or description**.
 - Transfers are stored as two rows. Editing the name updates both.
 - Templates keep two separate things: the template **title** (`name`) and the **transaction name** the template fills in (`transactionName`). Applying a template sets only the transaction name.

@@ -127,7 +127,7 @@
                                 <div class="transaction-keyword-filter ms-2">
                                     <v-text-field autocomplete="off" density="compact" :disabled="loading"
                                                   :prepend-inner-icon="mdiMagnify"
-                                                  :placeholder="tt('Search transaction description')"
+                                                  :placeholder="tt('Search name or description')"
                                                   v-model="searchKeyword"
                                                   @keyup.enter="changeKeywordFilter(searchKeyword)"
                                     >
@@ -346,6 +346,7 @@
                                         </v-list>
                                     </v-menu>
                                 </th>
+                                <th class="transaction-table-column-name text-no-wrap">{{ tt('Name') }}</th>
                                 <th class="transaction-table-column-amount text-no-wrap">
                                     <v-menu ref="amountFilterMenu" class="transaction-amount-menu"
                                             eager location="bottom" max-height="500"
@@ -541,7 +542,7 @@
 
                             <tbody v-if="loading && (!transactions || !transactions.length || transactions.length < 1)">
                             <tr :key="itemIdx" v-for="itemIdx in skeletonData">
-                                <td class="px-0" :colspan="showTagInTransactionListPage ? 6 : 5">
+                                <td class="px-0" :colspan="showTagInTransactionListPage ? 7 : 6">
                                     <v-skeleton-loader type="text" :loading="true"></v-skeleton-loader>
                                 </td>
                             </tr>
@@ -549,7 +550,7 @@
 
                             <tbody v-if="!loading && (!transactions || !transactions.length || transactions.length < 1)">
                             <tr>
-                                <td :colspan="showTagInTransactionListPage ? 6 : 5">{{ tt('No transaction data') }}</td>
+                                <td :colspan="showTagInTransactionListPage ? 7 : 6">{{ tt('No transaction data') }}</td>
                             </tr>
                             </tbody>
 
@@ -558,7 +559,7 @@
                                    v-for="(transaction, idx) in transactions">
                                 <tr class="transaction-list-row-date no-hover text-body-small"
                                     v-if="pageType === TransactionListPageType.List.type && (idx === 0 || (idx > 0 && (transaction.gregorianCalendarYearDashMonthDashDay !== transactions[idx - 1]!.gregorianCalendarYearDashMonthDashDay)))">
-                                    <td :colspan="showTagInTransactionListPage ? 6 : 5" class="font-weight-bold">
+                                    <td :colspan="showTagInTransactionListPage ? 7 : 6" class="font-weight-bold">
                                         <div class="d-flex align-center">
                                             <span>{{ getDisplayLongDate(transaction) }}</span>
                                             <v-chip class="ms-1" color="default" size="x-small"
@@ -595,6 +596,10 @@
                                             </span>
                                         </div>
                                     </td>
+                                    <td class="transaction-table-column-name text-truncate">
+                                        <span class="font-weight-medium" v-if="transaction.transactionName">{{ transaction.transactionName }}</span>
+                                        <v-tooltip activator="parent" location="top" v-if="transaction.transactionName">{{ transaction.transactionName }}</v-tooltip>
+                                    </td>
                                     <td class="transaction-table-column-amount" :class="{ 'text-expense': transaction.type === TransactionType.Expense, 'text-income': transaction.type === TransactionType.Income }">
                                         <div v-if="transaction.sourceAccount">
                                             <span>{{ getDisplayAmount(transaction) }}</span>
@@ -619,13 +624,11 @@
                                                 :text="tt('None')"
                                                 v-if="!transaction.tagIds || !transaction.tagIds.length"/>
                                     </td>
-                                    <td class="transaction-table-column-description text-truncate">
+                                    <td class="transaction-table-column-description text-truncate" :title="transaction.comment">
                                         <v-icon class="transaction-picture-indicator" size="18" :icon="mdiImageOutline"
                                                 :aria-label="tt('Transaction Pictures')" role="img"
                                                 v-if="showPictureIndicatorInTransactionListPage && transaction.pictures?.length">
                                         </v-icon>
-                                        <span class="font-weight-medium" v-if="transaction.transactionName">{{ transaction.transactionName }}</span>
-                                        <span v-if="transaction.transactionName && transaction.comment"> · </span>
                                         <span>{{ transaction.comment }}</span>
                                     </td>
                                 </tr>
@@ -1937,6 +1940,11 @@ init(props);
         min-width: 140px;
     }
 
+    .transaction-table-column-name {
+        min-width: 120px;
+        max-width: 200px;
+    }
+
     .transaction-table-column-amount {
         min-width: 120px;
     }
@@ -1973,7 +1981,12 @@ init(props);
         }
     }
 
+    /* takes the width left over by the other columns and truncates, instead of pushing the table wider */
     .transaction-table-column-description {
+        width: 100%;
+        min-width: 180px;
+        max-width: 0;
+
         > .transaction-picture-indicator {
             vertical-align: text-bottom;
         }

@@ -24,6 +24,7 @@
                         <div class="overview-widget__list-amount overview-widget__amount" :class="getAmountClass(transaction)">{{ getDisplayTransactionAmount(transaction) }}</div>
                     </template>
 
+                    <div class="text-truncate text-body-medium font-weight-medium mt-h1" :title="transaction.name" v-if="transaction.name">{{ transaction.name }}</div>
                     <div class="text-truncate overview-widget__caption text-body-small mt-h1" :title="getDisplayDescription(transaction)">{{ getDisplayDescription(transaction) }}</div>
                 </v-list-item>
             </v-list>
@@ -114,7 +115,7 @@ const transactions = computed<TransactionInfoResponse[]>(() => overviewStore.get
 
 function getDisplayDescription(transaction: TransactionInfoResponse): string {
     const accountName = accountsStore.allAccountsMap[transaction.sourceAccountId]?.name ?? '';
-    return `${formatDateTimeToShortDateTime(parseDateTimeFromUnixTime(transaction.time))}${accountName ? ` · ${accountName}` : ''}${transaction.name ? ` · ${transaction.name}` : ''}${transaction.comment ? ` · ${transaction.comment}` : ''}`;
+    return `${formatDateTimeToShortDateTime(parseDateTimeFromUnixTime(transaction.time))}${accountName ? ` · ${accountName}` : ''}${transaction.comment ? ` · ${transaction.comment}` : ''}`;
 }
 
 function getDisplayTransactionAmount(transaction: TransactionInfoResponse): string {
