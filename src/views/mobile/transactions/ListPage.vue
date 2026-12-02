@@ -24,7 +24,7 @@
                 <f7-searchbar
                     custom-searchs
                     :value="query.keyword"
-                    :placeholder="tt('Search transaction description')"
+                    :placeholder="tt('Search name or description')"
                     :disable-button-text="tt('Cancel')"
                     @change="changeKeywordFilter($event.target.value)"
                     @click:clear="changeKeywordFilter(''); showSearchbar = false"
@@ -270,12 +270,11 @@
                                             </div>
                                         </div>
                                         <div class="item-text">
-                                            <div class="transaction-description" v-if="transaction.transactionName || transaction.comment || (showPictureIndicatorInTransactionListPage && transaction.pictures?.length)">
+                                            <div class="transaction-name" v-if="transaction.transactionName">{{ transaction.transactionName }}</div>
+                                            <div class="transaction-description" v-if="transaction.comment || (showPictureIndicatorInTransactionListPage && transaction.pictures?.length)">
                                                 <f7-icon class="transaction-picture-indicator" f7="photo" size="16"
                                                          :aria-label="tt('Transaction Pictures')" role="img"
                                                          v-if="showPictureIndicatorInTransactionListPage && transaction.pictures?.length"/>
-                                                <strong class="transaction-name" v-if="transaction.transactionName">{{ transaction.transactionName }}</strong>
-                                                <span v-if="transaction.transactionName && transaction.comment"> · </span>
                                                 <span>{{ transaction.comment }}</span>
                                             </div>
                                         </div>
@@ -1627,6 +1626,14 @@ html[dir="rtl"] .list.transaction-info-list li.transaction-info .transaction-day
 .list.transaction-info-list li.transaction-info .transaction-day-of-week {
     opacity: 0.6;
     font-size: var(--ebk-transaction-day-of-week-font-size);
+}
+
+.list.transaction-info-list li.transaction-info .transaction-name {
+    font-size: var(--ebk-large-footer-font-size);
+    font-weight: 600;
+    line-height: 20px;
+    padding-top: 2px;
+    color: var(--f7-list-item-title-text-color, var(--f7-text-color));
 }
 
 .list.transaction-info-list li.transaction-info .transaction-description {
